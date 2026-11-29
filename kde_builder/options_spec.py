@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+import argparse
 import os
 from argparse import ArgumentParser
 from dataclasses import dataclass
@@ -157,7 +158,7 @@ class OptionsSpec:
 
     non_context_options_without_parameter = [
         Option(name="dependency-tree", default="", help="Print out dependency information on the projects that would be built"),
-        Option(name="dependency-tree-fullpath", default="", help="Print out dependency information (fullpath) on the projects that would be built"),
+        Option(name="dependency-tree-fullpath", default="", help=argparse.SUPPRESS),
         Option(name="list-installed", default="", help="Print installed projects and exit"),
         Option(name="no-metadata", aliases=["M"], default="", help="Skip the metadata download process"),
         Option(name="rebuild-failures", default="", help="Only those projects which failed to build on a previous run"),
