@@ -6,8 +6,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 
+import argparse
 import logging
 import re
+from collections.abc import Iterable
+from enum import StrEnum
 from functools import cmp_to_key
 from io import TextIOWrapper
 from typing import TYPE_CHECKING
@@ -17,6 +20,7 @@ from typing import TypedDict
 import kde_builder
 from kde_builder.console import stdout
 from kde_builder.kb_exception import KBRuntimeError
+from kde_builder.kb_exception import ProgramError
 from kde_builder.module.module import Module
 from kde_builder.module_resolver import ModuleResolver
 
@@ -24,6 +28,78 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 logger_depres = logging.getLogger("dependency-resolver")
+
+_ARG_DEST = "render_dependency_graph"
+
+_ARG_GROUP_TITLE = "dependency graph rendering options"
+_ARG_GROUP_DESC = """
+Render (parts of) the dependency graph of the project selection and exit.
+"""
+
+
+class DisplayMode(StrEnum):
+    """How to display the dependency graph."""
+
+    off = "OFF"
+    """Do not display it at all."""
+
+    tree_pretty = "--dependency-tree"
+    """Pretty-print the dependency tree for the selected projects."""
+
+    all_fullpath = "--dependency-tree-fullpath"
+    """List full path for every dependency in the full project tree."""
+
+
+def inject_dependency_graph_args(parser: argparse.ArgumentParser):
+    """Inject dependency graph command-line option definitions into parser."""
+    group = parser.add_argument_group(
+        title=_ARG_GROUP_TITLE,
+        description=_ARG_GROUP_DESC,
+    )
+
+    # Display modes are mutually exclusive.
+    mutex = group.add_mutually_exclusive_group()
+
+    mutex.add_argument(
+        DisplayMode.tree_pretty.value,
+        dest=_ARG_DEST,
+        action="store_const",
+        const=DisplayMode.tree_pretty,
+        help="pretty-print the dependency tree for the selected projects",
+    )
+
+    mutex.add_argument(
+        DisplayMode.all_fullpath.value,
+        dest=_ARG_DEST,
+        action="store_const",
+        const=DisplayMode.all_fullpath,
+        help=argparse.SUPPRESS,
+    )
+
+
+def parse_dependency_graph_args(
+    args: Iterable[str],
+    *,
+    prog: str = "kde-builder",
+    add_help: bool = False,
+    formatter_class: type[argparse.HelpFormatter] = argparse.RawDescriptionHelpFormatter,
+) -> tuple[DisplayMode, list[str]]:
+    """Parse command-line arguments pertaining to dependency tree rendering."""
+    parser = argparse.ArgumentParser(
+        prog=prog,
+        add_help=add_help,
+        formatter_class=formatter_class,
+    )
+
+    inject_dependency_graph_args(parser)
+
+    namespace, unhandled_args = parser.parse_known_args(args)
+
+    display_mode = getattr(namespace, _ARG_DEST, None)
+    if isinstance(display_mode, DisplayMode):
+        return display_mode, unhandled_args
+    else:
+        return DisplayMode.off, unhandled_args
 
 
 class _Context(TypedDict):
@@ -516,17 +592,19 @@ class DependencyResolver:
         self._run_dependency_vote()
         return
 
-    def _descend_module_graph(self, mode: str, node_info: _NodeInfo, context: _Context) -> None:
+    def _descend_module_graph(self, mode: DisplayMode, node_info: _NodeInfo, context: _Context) -> None:
         module_graph = self.dependency_graph
         depth = node_info["depth"]
         current_module_name = node_info["current_module_name"]
         current_branch = node_info["current_branch"]
 
         sub_graph = module_graph[current_module_name]
-        if mode == "tree":
+        if mode == DisplayMode.tree_pretty:
             self._yield_module_dependency_tree_entry(node_info, context)
-        else:
+        elif mode == DisplayMode.all_fullpath:
             self._yield_module_dependency_tree_entry_full_path(node_info, context)
+        else:
+            raise ProgramError(f"{mode} not handled")
 
         depth += 1
 
@@ -551,7 +629,7 @@ class DependencyResolver:
             self._descend_module_graph(mode, item_info, context)
             item_index += 1
 
-    def walk_module_dependency_trees(self, mode: str, modules: list[Module]) -> None:
+    def walk_module_dependency_trees(self, mode: DisplayMode, modules: list[Module]) -> None:
         module_graph = self.dependency_graph
         item_count = len(modules)
         item_index = 1
