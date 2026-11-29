@@ -49,6 +49,9 @@ class DisplayMode(StrEnum):
     all_fullpath = "--dependency-tree-fullpath"
     """List full path for every dependency in the full project tree."""
 
+    list_full_paths = "--dependency-paths"
+    """List paths of all dependencies of the selected projects."""
+
 
 def inject_dependency_graph_args(parser: argparse.ArgumentParser):
     """Inject dependency graph command-line option definitions into parser."""
@@ -74,6 +77,14 @@ def inject_dependency_graph_args(parser: argparse.ArgumentParser):
         action="store_const",
         const=DisplayMode.all_fullpath,
         help=argparse.SUPPRESS,
+    )
+
+    mutex.add_argument(
+        DisplayMode.list_full_paths.value,
+        dest=_ARG_DEST,
+        action="store_const",
+        const=DisplayMode.list_full_paths,
+        help="list paths of all dependencies of the selected projects",
     )
 
 
@@ -602,7 +613,10 @@ class DependencyResolver:
         if mode == DisplayMode.tree_pretty:
             self._yield_module_dependency_tree_entry(node_info, context)
         elif mode == DisplayMode.all_fullpath:
-            self._yield_module_dependency_tree_entry_full_path(node_info, context)
+            self._yield_module_dependency_tree_entry_full_path(node_info, context, sep="/")
+        elif mode == DisplayMode.list_full_paths:
+            if node_info["build"]:
+                self._yield_module_dependency_tree_entry_full_path(node_info, context, sep=" ")
         else:
             raise ProgramError(f"{mode} not handled")
 
@@ -762,7 +776,7 @@ class DependencyResolver:
         context["report"](connector + current_module_name + " " + status_info)
 
     @staticmethod
-    def _yield_module_dependency_tree_entry_full_path(node_info: _NodeInfo, context: _Context) -> None:
+    def _yield_module_dependency_tree_entry_full_path(node_info: _NodeInfo, context: _Context, *, sep: str) -> None:
         depth = node_info["depth"]
         current_module_name = node_info["current_module_name"]
 
@@ -777,7 +791,7 @@ class DependencyResolver:
         connector_stack.append(prefix)
 
         connector = prefix
-        connector_stack.append(prefix + current_module_name + "/")
+        connector_stack.append(prefix + current_module_name + sep)
 
         context["depth"] = depth + 1
         context["report"](connector + current_module_name)
