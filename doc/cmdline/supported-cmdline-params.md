@@ -451,6 +451,19 @@ The tree will be recursive, i.e. you could see the dependencies of dependencies.
 The output format looks similar to the `tree` utility.
 In addition, each line will have information if the dependency will be built, and if case it will, also a branch to be used.
 
+(cmdline-dependency-paths)=
+[`--dependency-paths`](cmdline-dependency-paths)  
+List paths in the dependency graph and exit.
+
+The output is a list of paths in the dependency graph, where the starting node
+is a selected project, and every node after it is a dependency that would be
+built with the current selection.
+
+Nodes are represented by the project identifier, and edges as a space character
+(U+0020).
+
+Safe for machine consumption.
+
 (cmdline-list-installed)=
 [`--list-installed`](cmdline-list-installed)  
 Print installed projects and exit. This can be used to generate
