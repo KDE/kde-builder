@@ -451,16 +451,6 @@ The tree will be recursive, i.e. you could see the dependencies of dependencies.
 The output format looks similar to the `tree` utility.
 In addition, each line will have information if the dependency will be built, and if case it will, also a branch to be used.
 
-If you want to grep in the output, you can use [--dependency-tree-fullpath](cmdline-dependency-tree-fullpath) instead.
-
-(cmdline-dependency-tree-fullpath)=
-[`--dependency-tree-fullpath`](cmdline-dependency-tree-fullpath)  
-Prints the tree of the dependencies, generated from the projects specified in command line.
-The tree will be recursive, i.e. you could see the dependencies of dependencies.
-The output format looks similar to the `find` utility.
-
-It is easier to grep something with this format. However, if you want to visualize the tree, you can use [--dependency-tree](cmdline-dependency-tree) instead.
-
 (cmdline-list-installed)=
 [`--list-installed`](cmdline-list-installed)  
 Print installed projects and exit. This can be used to generate
