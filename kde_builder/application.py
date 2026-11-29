@@ -33,6 +33,8 @@ from kde_builder.console import stderr
 from kde_builder.console import stdout
 from kde_builder.debug_order_hints import DebugOrderHints
 from kde_builder.dependency_resolver import DependencyResolver
+from kde_builder.dependency_resolver import DisplayMode
+from kde_builder.dependency_resolver import parse_dependency_graph_args
 from kde_builder.kb_exception import ConfigError
 from kde_builder.kb_exception import KBRuntimeError
 from kde_builder.log_dir import LogDir
@@ -84,6 +86,8 @@ class Application:
 
         self._dependency_resolver: DependencyResolver | None = None
         self.modules: list[Module] = []
+
+        self._dependency_graph_display_mode, options = parse_dependency_graph_args(options)
 
         c = Cmdline()
         opts: ParsedCmdLine = c.read_command_line_options_and_selectors(options)
@@ -316,14 +320,9 @@ class Application:
         self._read_kde_dependencies()
         self._resolve_module_dependency_graph(modules)
 
-        if "dependency-tree" in cmdline_global_options or "dependency-tree-fullpath" in cmdline_global_options:
-            if "dependency-tree" in cmdline_global_options:
-                mode = "tree"
-            else:
-                mode = "fullpath"
-
+        if self._dependency_graph_display_mode != DisplayMode.off:
             self.dependency_resolver.walk_module_dependency_trees(
-                mode,
+                self._dependency_graph_display_mode,
                 modules,
             )
 

@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2022, 2023 Michael Pyne <mpyne@kde.org>
 # SPDX-FileCopyrightText: 2023 - 2024 Andrew Shark <ashark@linuxcomp.ru>
+# SPDX-FileCopyrightText: 2026 Christoph Martin <foss@c14n.ch>
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -10,6 +11,7 @@ from typing import Any
 from typing import TypedDict
 
 from kde_builder.console import inject_color_args
+from kde_builder.dependency_resolver import inject_dependency_graph_args
 from kde_builder.options_spec import OptionsSpec
 from kde_builder.options_spec import add_bootstrap_arguments
 from kde_builder.phase_list import PhaseList
@@ -126,6 +128,7 @@ class Cmdline:
 
         # Inject externally handled options into parser (for the help text):
         inject_color_args(parser)
+        inject_dependency_graph_args(parser)
         add_bootstrap_arguments(parser)
 
         # If we have --run option, grab all the rest arguments to pass to the corresponding parser.
