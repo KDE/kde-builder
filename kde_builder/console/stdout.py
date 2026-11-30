@@ -7,23 +7,8 @@ import contextlib
 import os
 import sys
 from typing import Generator
-from typing import Protocol
-from typing import runtime_checkable
 
-
-@runtime_checkable
-class OutputProtocol(Protocol):
-    """Set of methods required for output streams."""
-
-    def isatty(self) -> bool:
-        pass
-
-    def write(self, s: str, /) -> int:
-        pass
-
-    def flush(self) -> None:
-        pass
-
+from kde_builder.console.protocols import OutputProtocol
 
 _output: OutputProtocol = sys.stdout
 _is_tty = _output.isatty()

@@ -13,16 +13,6 @@ import pytest
 import kde_builder.console.stdout as stdout
 
 
-def test_protocol_matches_stdout(capsys: pytest.CaptureFixture[str]):
-    with capsys.disabled():
-        assert isinstance(sys.stdout, stdout.OutputProtocol)
-
-
-def test_protocol_matches_stderr(capsys: pytest.CaptureFixture[str]):
-    with capsys.disabled():
-        assert isinstance(sys.stderr, stdout.OutputProtocol)
-
-
 class NoIsatty:
     def write(self, _: str, /) -> int:
         raise NotImplementedError
