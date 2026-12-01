@@ -27,6 +27,7 @@ from kde_builder import KB_REPO_DIR
 from kde_builder.build_context import BuildContext
 from kde_builder.cmd_line import Cmdline
 from kde_builder.cmd_line import ParsedCmdLine
+from kde_builder.console import ColorSettings
 from kde_builder.console import stdout
 from kde_builder.debug_order_hints import DebugOrderHints
 from kde_builder.dependency_resolver import DependencyResolver
@@ -60,8 +61,18 @@ class Application:
     the build process, and reporting the results to the user.
     """
 
-    def __init__(self, options: list[str]) -> None:
-        self.context = BuildContext()
+    def __init__(
+        self,
+        options: list[str],
+        *,
+        color_settings: ColorSettings | None = None,
+    ) -> None:
+
+        self._color_settings = ColorSettings.detect() if color_settings is None else color_settings
+
+        self.context = BuildContext(
+            color_settings=self._color_settings,
+        )
         ctx = self.context
 
         self.metadata_module = None
@@ -140,6 +151,10 @@ class Application:
                 self.finish(5)
 
         self._install_signal_handlers(signal_handler)
+
+    @property
+    def color_settings(self) -> ColorSettings:
+        return self._color_settings
 
     @property
     def module_resolver(self) -> ModuleResolver:
