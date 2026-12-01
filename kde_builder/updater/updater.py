@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import kde_builder
+from kde_builder.console import stderr
 from kde_builder.ipc.null import IPCNull
 from kde_builder.kb_exception import ConfigError
 from kde_builder.kb_exception import KBRuntimeError
@@ -567,7 +568,7 @@ class Updater:
 
         if os.path.exists(f"{srcdir}/.git/refs/stash"):
             p = subprocess.run("git rev-list --walk-reflogs --count refs/stash", shell=True, text=True, capture_output=True, cwd=srcdir)
-            print(p.stderr, end="")  # pl2py: in case git warns about something, for example about deprecated grafts. Unfortunately, subprocess washes the colors, but not a big deal.
+            stderr.print(p.stderr, end="")  # pl2py: in case git warns about something, for example about deprecated grafts. Unfortunately, subprocess washes the colors, but not a big deal.
             count = p.stdout
             if count:
                 count = count.removesuffix("\n")
