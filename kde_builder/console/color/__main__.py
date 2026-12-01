@@ -3,14 +3,18 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 
-from kde_builder.console.color.state import color_enabled
-from kde_builder.console.color.state import parse_color_args
+import sys
 
-unhandled_argv = parse_color_args(add_help=True)
+from kde_builder.console.color.settings import ColorSettings
+
+color_settings = ColorSettings.detect()
+
+unhandled_argv = color_settings.parse_args(add_help=True)
 
 print()
 
-print("Color Enabled:", color_enabled())
+print("Color Enabled on STDOUT:", color_settings.enabled_on(sys.stdout))
+print("Color Enabled on STDERR:", color_settings.enabled_on(sys.stderr))
 
 if unhandled_argv:
     print("Unhandled argv:", unhandled_argv)
