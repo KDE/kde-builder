@@ -428,7 +428,7 @@ class TaskManager:
         Returns:
              0 on success, non-zero on failure.
         """
-        print()  # Space out from metadata messages.
+        stderr.print()  # Space out from metadata messages.
 
         # Before we run updater subprocess, we should pre-calculate where the logs will go so that the
         # children do not try to do the same calculation independently because they
