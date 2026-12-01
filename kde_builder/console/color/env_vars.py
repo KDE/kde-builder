@@ -5,7 +5,7 @@
 import os
 
 
-def get_color_from_env[T](default: T) -> bool | T:
+def get_color_from_env_vars[T](default: T) -> bool | T:
     """
     Determine whether color should be enabled.
 
