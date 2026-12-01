@@ -17,7 +17,8 @@ import sys
 # any other code in the `kde_builder` package that may depend on it.
 import kde_builder.console
 from kde_builder import KB_PACKAGE_DIR
-from kde_builder.console import parse_color_args
+from kde_builder.console import ColorSettings
+from kde_builder.console import apply_color_settings_globally
 from kde_builder.kb_exception import ProgramError
 from kde_builder.kb_exception import UnknownKdeProjectException
 from kde_builder.logging.root import set_log_level
@@ -31,7 +32,9 @@ def main():
     unhandled_argv = sys.argv[1:]
 
     # Set up colorization early, so that stack traces respect the user's wishes.
-    unhandled_argv = parse_color_args(unhandled_argv)
+    color_settings = ColorSettings.detect()
+    unhandled_argv = color_settings.parse_args(unhandled_argv)
+    apply_color_settings_globally(color_settings)
 
     bootstrap_parser = argparse.ArgumentParser(add_help=False)
     from kde_builder.options_spec import add_bootstrap_arguments
@@ -116,7 +119,10 @@ def main():
 
     app = None
     try:
-        app = Application(unhandled_argv)
+        app = Application(
+            unhandled_argv,
+            color_settings=color_settings,
+        )
         app.generate_module_list()
         result = app.run_all_module_phases()
         app.finish(result)
