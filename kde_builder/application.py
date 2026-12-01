@@ -27,7 +27,6 @@ from kde_builder import KB_REPO_DIR
 from kde_builder.build_context import BuildContext
 from kde_builder.cmd_line import Cmdline
 from kde_builder.cmd_line import ParsedCmdLine
-from kde_builder.console import redirect_stdout
 from kde_builder.console import stdout
 from kde_builder.debug_order_hints import DebugOrderHints
 from kde_builder.dependency_resolver import DependencyResolver
@@ -219,11 +218,9 @@ class Application:
             opts["special-selectors"].clear()
 
         if "list-installed" in cmdline_global_options:
-            # Ensure the result ends up on standard output.
-            with redirect_stdout(require_tty=False):
-                for key in ctx.persistent_options.keys():
-                    if "install-dir" in ctx.persistent_options[key]:
-                        print(key)
+            for key in ctx.persistent_options.keys():
+                if "install-dir" in ctx.persistent_options[key]:
+                    stdout.print(key)
             exit(0)
 
         ignored_in_global_section: set[str] = set(ctx.options["ignore-projects"])
@@ -560,9 +557,7 @@ class Application:
                 if not isinstance(res, str):
                     res = str(res)
 
-                # Ensure the query result ends up on standard output.
-                with redirect_stdout(require_tty=False):
-                    print(f"{m}: " + res)
+                stdout.print(f"{m}: " + res)
 
             return 0
 
