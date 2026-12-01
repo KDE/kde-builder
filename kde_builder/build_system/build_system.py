@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2012, 2015, 2018, 2021, 2022 Michael Pyne <mpyne@kde.org>
 # SPDX-FileCopyrightText: 2023 - 2024 Andrew Shark <ashark@linuxcomp.ru>
+# SPDX-FileCopyrightText: 2026 Christoph Martin <foss@c14n.ch>
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -7,12 +8,11 @@
 import logging
 import os.path
 import re
-import sys
 import time
 from typing import TYPE_CHECKING
 
 import kde_builder
-from kde_builder.console import colorize
+from kde_builder.console import stderr
 from kde_builder.kb_exception import ProgramError
 from kde_builder.util.logged_subprocess import UtilLoggedSubprocess
 from kde_builder.util.util import Util
@@ -422,7 +422,7 @@ class BuildSystem:
         # There are situations when we don't want progress output:
         # 1. If we're not printing to a terminal.
         # 2. When we're debugging (we'd interfere with debugging output).
-        if not sys.stderr.isatty() or logger_logged_cmd.isEnabledFor(logging.DEBUG):
+        if not stderr.is_tty or logger_logged_cmd.isEnabledFor(logging.DEBUG):
             logger_buildsystem.warning(f"\t{message}")
 
             result = Util.good_exitcode(Util.run_logged(module, logname, builddir, args))
@@ -432,7 +432,7 @@ class BuildSystem:
         start_time = int(time.time())
 
         status_viewer = ctx.status_view
-        status_viewer.status = colorize(f"\t{message}")
+        status_viewer.status = f"\t{message}"
         status_viewer.current_project_phase = self.module.current_phase
         status_viewer.update()
 
@@ -442,7 +442,7 @@ class BuildSystem:
             # status_viewer lines are assumed to be overwritten by some line at the end. For example, the initial status line is "        Installing ark". It then is replaced by progress status line "66.7%   Installing ark".
             # And then finally is replaced with "        Installing ark succeeded (after 3 seconds)".
             # So to keep that initial line "        Installing ark", we need to add a new line after statusView prints its line and moves cursor to the beginning of line.
-            print("\n", end="")
+            stderr.print("\n", end="")
 
         warnings = 0
 

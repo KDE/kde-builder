@@ -5,8 +5,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 
-from kde_builder.console import colorize
-from kde_builder.console import stdout
+from kde_builder.console import stderr
 from kde_builder.console.widgets import hide_progress_bar
 from kde_builder.console.widgets import show_progress_bar
 
@@ -30,7 +29,7 @@ class StatusView:
         """
         The total amount of progress deemed possible.
         """
-        self.status = ""
+        self._status = ""
         """
         The "base" message to show as part of the update. E.g. "Compiling...".
         """
@@ -52,6 +51,14 @@ class StatusView:
         """
         The number of module that is currently built.
         """
+
+    @property
+    def status(self) -> str:
+        return self._status
+
+    @status.setter
+    def status(self, value: str) -> None:
+        self._status = stderr.colorize(value)
 
     def set_progress(self, new_progress) -> None:
         """Set the amount of progress made vs. the total progress possible."""
@@ -76,17 +83,17 @@ class StatusView:
 
         mod_total, mod_success, mod_failed = self.mod_total, self.mod_success, self.mod_failed
 
-        status_line = self.status
-
         if mod_total > 1:
-            # Build up message in reverse order
-            tail_msg = f"{mod_total} projects"
-            if mod_failed:
-                tail_msg = colorize(f"r[b[{mod_failed}] failed, ") + tail_msg
+            mod_status_parts = []
             if mod_success:
-                tail_msg = colorize(f"g[b[{mod_success}] built, ") + tail_msg
+                mod_status_parts.append(stderr.colorize(f"g[b[{mod_success}] built"))
+            if mod_failed:
+                mod_status_parts.append(stderr.colorize(f"r[b[{mod_failed}] failed"))
+            mod_status_parts.append(f"{mod_total} projects")
 
-            status_line = status_line + f" ({tail_msg})"
+            status_line = f"{self.status} ({", ".join(mod_status_parts)})"
+        else:
+            status_line = self.status
 
         if current_project_full_progress > 0:
             msg = f"{self.current_project_cur_progress * 100 / current_project_full_progress:.1f}%{status_line}"
@@ -123,15 +130,15 @@ class StatusView:
         hide_progress_bar()
 
     @staticmethod
-    def release_tty(msg: str = "") -> None:
+    def release_tty(msg: str = "", *, colorize: bool = True) -> None:
         """For TTY outputs, this clears the line (if we actually had dirtied it) so the rest of the program can resume output from where it'd been left off."""
-        StatusView._clear_line_and_update(colorize(msg))
+        StatusView._clear_line_and_update(msg, colorize=colorize)
 
     @staticmethod
-    def _clear_line_and_update(msg: str) -> None:
+    def _clear_line_and_update(msg: str, *, colorize: bool = False) -> None:
         """
         Give escape sequence to return to column 1 and clear the entire line.
 
         Then print message and return to column 1 again in case somewhere else uses the tty.
         """
-        stdout.print_if_tty(f"\033[1G\033[K{msg}\033[1G", end="", flush=True)
+        stderr.print_if_tty(f"\033[1G\033[K{msg}\033[1G", end="", flush=True, colorize=colorize)
