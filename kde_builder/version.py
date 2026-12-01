@@ -17,6 +17,7 @@ from typing import NoReturn
 from typing import TypedDict
 
 from kde_builder import KB_REPO_DIR
+from kde_builder.console import stdout
 from kde_builder.os_support import OSSupport
 from kde_builder.util.textwrap_mod import dedent
 
@@ -201,7 +202,7 @@ class Version:
     @classmethod
     def show_version_and_exit(cls) -> NoReturn:
         ver = cls.script_version()
-        print(ver)
+        stdout.print(ver)
         sys.exit()
 
     @classmethod
@@ -209,7 +210,7 @@ class Version:
         ver = cls.script_version()
         os_vendor = OSSupport().ID
         inst_type = cls.detect_installation_type().name
-        print(dedent(f"""
+        stdout.print(dedent(f"""
             Version: {ver}
             Installation type: {inst_type}
             OS: {os_vendor}
