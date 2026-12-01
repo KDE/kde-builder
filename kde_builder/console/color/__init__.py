@@ -10,4 +10,3 @@ from kde_builder.console.color.settings import ColorSettings as ColorSettings
 
 # Import statements that modify state must come last!
 from kde_builder.console.color.state import colorize as colorize
-from kde_builder.console.color.state import set_color_enabled as set_color_enabled
