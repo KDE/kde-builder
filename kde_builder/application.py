@@ -28,6 +28,7 @@ from kde_builder.build_context import BuildContext
 from kde_builder.cmd_line import Cmdline
 from kde_builder.cmd_line import ParsedCmdLine
 from kde_builder.console import ColorSettings
+from kde_builder.console import apply_color_settings_globally
 from kde_builder.console import stdout
 from kde_builder.debug_order_hints import DebugOrderHints
 from kde_builder.dependency_resolver import DependencyResolver
@@ -746,6 +747,8 @@ class Application:
                 if key in global_node_content:
                     del global_node_content[key]
             ctx.apply_config_options(ctx, global_node_content, rcfile)
+
+        apply_color_settings_globally(ctx.color_settings)  # Only now are the color settings fully known.
 
         if kde_builder.is_pretending:
             disable_screen_log()
