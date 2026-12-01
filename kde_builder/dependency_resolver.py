@@ -15,7 +15,6 @@ from typing import Any
 from typing import TypedDict
 
 import kde_builder
-from kde_builder.console import colorize
 from kde_builder.console import stdout
 from kde_builder.kb_exception import KBRuntimeError
 from kde_builder.module.module import Module
@@ -37,7 +36,7 @@ class _Context(TypedDict):
 
 def _default_context_report(text: str) -> None:
     """Default report function for _Context."""
-    stdout.print(colorize(text))
+    stdout.print(text, colorize=True)
 
 
 class _NodeInfo(TypedDict):
