@@ -10,7 +10,7 @@ from typing import override
 
 import pytest
 
-import kde_builder.console.stdout as stdout
+import kde_builder.console.state as stdout
 
 
 class NoIsatty:
