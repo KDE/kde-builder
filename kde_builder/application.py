@@ -29,6 +29,7 @@ from kde_builder.cmd_line import Cmdline
 from kde_builder.cmd_line import ParsedCmdLine
 from kde_builder.console import ColorSettings
 from kde_builder.console import apply_color_settings_globally
+from kde_builder.console import stderr
 from kde_builder.console import stdout
 from kde_builder.debug_order_hints import DebugOrderHints
 from kde_builder.dependency_resolver import DependencyResolver
@@ -140,7 +141,7 @@ class Application:
             if not os.getpid() == self._base_pid:
                 sys.exit(signum)
             else:
-                print(f"\nSignal {signal.strsignal(signum)} ({signal.Signals(signum).name}) received, terminating.")
+                stderr.print(f"\nSignal {signal.strsignal(signum)} ({signal.Signals(signum).name}) received, terminating.")
                 self._already_got_signal = True
                 signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ignoring the SIGINT signal from now, so when we send it to group, it will be ignored in current process.
                 os.killpg(self._base_pid, signal.SIGINT)  # Sending SIGINT to all processes in our process group.

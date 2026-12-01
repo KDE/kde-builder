@@ -12,6 +12,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import kde_builder
+from kde_builder.console import stderr
 from kde_builder.ipc.ipc import IPC
 from kde_builder.ipc.logging import IPCQueueLoggingHandler
 from kde_builder.ipc.null import IPCNull
@@ -396,7 +397,7 @@ class TaskManager:
         # If the user sends SIGHUP during the build, we should allow the
         # current module to complete and then exit early.
         def handle_sighup(signum, frame):
-            print("[noasync] recv SIGHUP, will end after this project")
+            stderr.print("[noasync] recv SIGHUP, will end after this project")
             TaskManager.DO_STOP = 1
 
         signal.signal(signal.SIGHUP, handle_sighup)
@@ -448,7 +449,7 @@ class TaskManager:
         # If the user sends SIGHUP during the build, we should allow the current
         # module to complete and then exit early.
         def signal_handler(signum, frame):
-            print("[build process] recv SIGHUP, will end after this project")
+            stderr.print("[build process] recv SIGHUP, will end after this project")
 
             # If we haven't received yet, forward to updater in case user didn't
             # send to process group
@@ -511,7 +512,7 @@ class TaskManager:
         # If the user sends SIGHUP during the build, we should allow the
         # current module to complete and then exit early.
         def sighup_handler(signum, frame):
-            print(f"[updater process] recv SIGHUP, will end after updating {ipc_obj.logged_module} project.")
+            stderr.print(f"[updater process] recv SIGHUP, will end after updating {ipc_obj.logged_module} project.")
             TaskManager.DO_STOP = 1
 
         signal.signal(signal.SIGHUP, sighup_handler)
