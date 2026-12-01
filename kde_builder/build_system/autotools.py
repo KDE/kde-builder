@@ -8,6 +8,7 @@ import os
 from typing import override
 
 from kde_builder.build_system.build_system import BuildSystem
+from kde_builder.console import stderr
 from kde_builder.kb_exception import KBException
 from kde_builder.kb_exception import KBRuntimeError
 from kde_builder.util.util import Util
@@ -41,7 +42,7 @@ class BuildSystemAutotools(BuildSystem):
             exitcode = Util.run_logged(module, "autogen", sourcedir, [f"{sourcedir}/autogen.sh"])
 
             if exitcode != 0:
-                print(f"Autogen failed with exit code {exitcode}")
+                stderr.print(f"Autogen failed with exit code {exitcode}")
                 exit(1)
 
             # Cleanup any stray Makefiles that may be present, if generated
@@ -52,7 +53,7 @@ class BuildSystemAutotools(BuildSystem):
                 exitcode = 0
 
             if exitcode != 0:
-                print(f"Failed to run make distclean, exit code {exitcode}")
+                stderr.print(f"Failed to run make distclean, exit code {exitcode}")
                 exit(1)
 
         configure_command = next((item for item in ["configure", "autogen.sh"] if os.path.exists(f"{sourcedir}/{item}")), "")
