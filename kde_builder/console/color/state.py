@@ -25,11 +25,6 @@ if TYPE_CHECKING:
 _color_enabled = ForceableBool("color_enabled", get_color_from_env_vars(sys.stdout.isatty()))
 
 
-def color_enabled() -> bool:
-    """Return whether color is enabled."""
-    return _color_enabled.value
-
-
 legacy_colorizer = LegacyColorizer()
 legacy_colorizer.set_colorful_output(_color_enabled.value)
 
