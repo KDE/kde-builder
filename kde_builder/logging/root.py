@@ -3,15 +3,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import logging
-import sys
 from logging import FileHandler
 from logging import StreamHandler
 from logging.handlers import MemoryHandler
 from pathlib import Path
 
+from kde_builder.console import stderr
 from kde_builder.console.color.legacy import decolorizer
 from kde_builder.logging.formatter import ColorFormatter
-from kde_builder.logging.state import color_formatter
 
 SCREEN_LOG_BASENAME = "screen.log"
 
@@ -26,8 +25,8 @@ def set_log_level(level: int | str):
 
 
 # Immediately dump log records to `sys.stderr`:
-stderr_handler = StreamHandler(sys.stderr)
-stderr_handler.setFormatter(color_formatter)
+stderr_handler = StreamHandler(stderr.output)
+stderr_handler.setFormatter(ColorFormatter(colorizer=stderr))
 root_logger.addHandler(stderr_handler)
 
 
