@@ -5,6 +5,7 @@
 """Global colorization state."""
 
 import argparse
+import sys
 from typing import TYPE_CHECKING
 
 from kde_builder.console.color.clap import extract_color_arg
@@ -12,14 +13,16 @@ from kde_builder.console.color.clap import inject_color_args
 from kde_builder.console.color.env_vars import get_color_from_env_vars
 from kde_builder.console.color.env_vars import set_color_env_vars
 from kde_builder.console.color.legacy import LegacyColorizer
-from kde_builder.console.state import is_tty
 from kde_builder.util.forceable import ForceableBool
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
 
-_color_enabled = ForceableBool("color_enabled", get_color_from_env_vars(is_tty()))
+# This is the root cause for issue #253, but made visible explicitly.
+#
+# See https://invent.kde.org/sdk/kde-builder/-/work_items/253
+_color_enabled = ForceableBool("color_enabled", get_color_from_env_vars(sys.stdout.isatty()))
 
 
 def color_enabled() -> bool:
