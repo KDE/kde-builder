@@ -28,6 +28,7 @@ from kde_builder.build_context import BuildContext
 from kde_builder.cmd_line import Cmdline
 from kde_builder.cmd_line import ParsedCmdLine
 from kde_builder.console import redirect_stdout
+from kde_builder.console import stdout
 from kde_builder.debug_order_hints import DebugOrderHints
 from kde_builder.dependency_resolver import DependencyResolver
 from kde_builder.kb_exception import ConfigError
@@ -513,8 +514,7 @@ class Application:
                 }
 
                 # Ensure the query result ends up on standard output.
-                with redirect_stdout(require_tty=False):
-                    print(yaml.dump(results, default_flow_style=False, indent=2))
+                yaml.dump(results, default_flow_style=False, indent=2, stream=stdout.output)
 
                 return 0
 
