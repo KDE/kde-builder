@@ -19,6 +19,7 @@ import kde_builder.console
 from kde_builder import KB_PACKAGE_DIR
 from kde_builder.console import ColorSettings
 from kde_builder.console import apply_color_settings_globally
+from kde_builder.console import stderr
 from kde_builder.kb_exception import ProgramError
 from kde_builder.kb_exception import UnknownKdeProjectException
 from kde_builder.logging.root import set_log_level
@@ -150,7 +151,7 @@ def main():
         logger_app.error(msg)
         exit(99)
     except ProgramError as err:
-        print(
+        stderr.print(
             dedent(f"""
 
             kde-builder encountered an exceptional error condition:
@@ -163,7 +164,7 @@ def main():
             """),
         )
 
-        print(f"Please submit a bug against kde-builder on {ISSUE_TRACKER_URL}")
+        stderr.print(f"Please submit a bug against kde-builder on {ISSUE_TRACKER_URL}")
 
         sys.excepthook(err.__class__, err, err.__traceback__)
         if app:
@@ -184,7 +185,7 @@ def main():
 
     except Exception as err:
         # We encountered some other kind of error that didn't raise a `KBException`
-        print(
+        stderr.print(
             dedent(f"""
             Encountered an error in the execution of the script.
             --> {err}
