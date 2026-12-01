@@ -36,6 +36,10 @@ class ColorStream(Stream):
         else:
             return args
 
+    def colorize(self, text: str) -> str:
+        """Colorize a string, provided that color is enabled."""
+        return self._legacy_colorizer.colorize(text)
+
     @override
     def print(
         self,

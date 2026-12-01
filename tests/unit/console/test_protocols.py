@@ -4,9 +4,12 @@
 
 
 import sys
+from unittest.mock import Mock
 
 import pytest
 
+from kde_builder.console.color.stream import ColorStream
+from kde_builder.console.protocols import Colorizer
 from kde_builder.console.protocols import StdStreamLike
 
 
@@ -18,3 +21,8 @@ def test_protocol_matches_stdout(capsys: pytest.CaptureFixture[str]):
 def test_protocol_matches_stderr(capsys: pytest.CaptureFixture[str]):
     with capsys.disabled():
         assert isinstance(sys.stderr, StdStreamLike)
+
+
+def test_protocol_matches_color_stream():
+    color_stream = ColorStream(sys.stdout, legacy_colorizer=Mock())
+    assert isinstance(color_stream, Colorizer)
