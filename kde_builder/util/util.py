@@ -21,6 +21,7 @@ from typing import Any
 from typing import Callable
 
 import kde_builder
+from kde_builder.console import stderr
 from kde_builder.kb_exception import KBRuntimeError
 from kde_builder.kb_exception import ProgramError
 from kde_builder.util.textwrap_mod import dedent
@@ -124,7 +125,7 @@ class Util:
             try:
                 Path(pathname).mkdir(parents=True, exist_ok=True)
             except Exception as e:
-                print(e)
+                stderr.print(e)
             return True if os.path.exists(pathname) else False
 
     @staticmethod
@@ -288,7 +289,7 @@ class Util:
 
                         f_logpath.write(chunk_str)
                         if should_print:
-                            print(chunk_str, end="")
+                            stderr.print(chunk_str, end="")
                         if have_callback:
                             callback_func(chunk_str)
 
@@ -372,7 +373,7 @@ class Util:
 
                         f_logpath.write(chunk_str)
                         if should_print:
-                            print(chunk_str, end="")
+                            stderr.print(chunk_str, end="")
                         if have_callback:
                             callback_func(chunk_str)
 
