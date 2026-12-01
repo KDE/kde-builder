@@ -4,7 +4,17 @@
 
 import sys
 
-from kde_builder.console.stream import Stream
+from kde_builder.console.color.legacy import LegacyColorizer
+from kde_builder.console.color.stream import ColorStream
 
-stdout = Stream(sys.stdout)
-stderr = Stream(sys.stderr)
+_stdout_legacy_colorizer = LegacyColorizer()
+stdout = ColorStream(
+    sys.stdout,
+    legacy_colorizer=_stdout_legacy_colorizer,
+)
+
+_stderr_legacy_colorizer = LegacyColorizer()
+stderr = ColorStream(
+    sys.stderr,
+    legacy_colorizer=_stderr_legacy_colorizer,
+)
