@@ -7,6 +7,14 @@ from typing import runtime_checkable
 
 
 @runtime_checkable
+class ColorizerProtocol(Protocol):
+    """Conditionally colorize text."""
+
+    def colorize(self, text: str) -> str:
+        """Colorize text, if color is enabled."""
+
+
+@runtime_checkable
 class OutputProtocol(Protocol):
     """Set of methods required for output streams."""
 
