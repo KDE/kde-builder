@@ -70,7 +70,7 @@ class FirstRun:
         cur_key = ""
 
         if vendor == "unknown":
-            print(" r[b[*] List of packages could not be read, because kde-builder does not know your distribution.")
+            logger_fr.error(" r[b[*] List of packages could not be read, because kde-builder does not know your distribution.")
             return packages
 
         if not os.path.exists(f"{deps_data_path}/{vendor}.ini"):
@@ -158,7 +158,7 @@ class FirstRun:
         if packages:
             logger_fr.info(f""" b[*] Would run \"b[{" ".join(install_cmd + packages)}]\"""")
             if not self.confirmed_to_continue():
-                print("Interrupted by user.")
+                logger_fr.info("Interrupted by user.")
                 return
 
             result = subprocess.run(install_cmd + packages, shell=False)
@@ -173,7 +173,7 @@ class FirstRun:
 
             logger_fr.warning(" b[*] The command with all listed packages failed. Will retry installing packages one by one.\n")
             if not self.confirmed_to_continue():
-                print("Interrupted by user.")
+                logger_fr.info("Interrupted by user.")
                 return
 
             for one_package in packages:
@@ -261,7 +261,7 @@ class FirstRun:
         os.makedirs(xdg_config_home, exist_ok=True)
         with open(f"{xdg_config_home}/kde-builder.yaml", "w") as sample_fh:
             sample_fh.write(sample_rc)
-        print()
+        logger_fr.info("")
 
     def _find_best_install_cmd(self) -> list[str]:
         cmds = {
