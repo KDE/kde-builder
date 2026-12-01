@@ -7,6 +7,3 @@
 from kde_builder.console.color.clap import inject_color_args as inject_color_args
 from kde_builder.console.color.legacy import strip_color_tags as strip_color_tags
 from kde_builder.console.color.settings import ColorSettings as ColorSettings
-
-# Import statements that modify state must come last!
-from kde_builder.console.color.state import colorize as colorize

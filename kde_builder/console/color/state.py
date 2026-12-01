@@ -18,8 +18,3 @@ _color_enabled = ForceableBool("color_enabled", get_color_from_env_vars(sys.stdo
 
 legacy_colorizer = LegacyColorizer()
 legacy_colorizer.set_colorful_output(_color_enabled.value)
-
-
-def colorize(text: str) -> str:
-    """Colorize a string, provided that color is enabled."""
-    return legacy_colorizer.colorize(text)
