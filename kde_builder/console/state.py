@@ -9,6 +9,10 @@ import sys
 from typing import Generator
 
 from kde_builder.console.protocols import StdStreamLike
+from kde_builder.console.stream import Stream
+
+stdout = Stream(sys.stdout)
+stderr = Stream(sys.stderr)
 
 _output: StdStreamLike = sys.stdout
 _is_tty = _output.isatty()
