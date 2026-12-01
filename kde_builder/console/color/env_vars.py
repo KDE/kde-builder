@@ -3,9 +3,15 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import os
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 
 
-def get_color_from_env_vars[T](default: T) -> bool | T:
+def get_color_from_env_vars[T](
+    default: T,
+    *,
+    environment: Mapping[str, str] | None = None,
+) -> bool | T:
     """
     Determine whether color should be enabled.
 
@@ -23,40 +29,50 @@ def get_color_from_env_vars[T](default: T) -> bool | T:
 
     Finally, if neither of the above applies, return `default`.
     """
+    if environment is None:
+        environment = os.environ
+
     # See https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_COLORS
-    python_colors = os.getenv("PYTHON_COLORS")
+    python_colors = environment.get("PYTHON_COLORS")
     if python_colors == "1":
         return True
     elif python_colors == "0":
         return False
 
     # See https://no-color.org/
-    if os.getenv("NO_COLOR", "") != "":
+    if environment.get("NO_COLOR", "") != "":
         return False
 
     # See https://force-color.org/
-    if os.getenv("FORCE_COLOR", "") != "":
+    if environment.get("FORCE_COLOR", "") != "":
         return True
 
     # See https://docs.python.org/3/using/cmdline.html#using-on-controlling-color
-    if os.getenv("TERM", "") == "dumb":
+    if environment.get("TERM", "") == "dumb":
         return False
 
     return default
 
 
-def set_color_env_vars(value: bool) -> None:
+def set_color_env_vars(
+    value: bool,
+    *,
+    environment: MutableMapping[str, str] | None = None,
+) -> None:
     """
     Set environment variables that control color.
 
     The usual memory safety concerns regarding setting environment variables on
     certain platforms apply, in particular in multi-threaded contexts.
     """
+    if environment is None:
+        environment = os.environ
+
     if value:
-        os.environ.pop("NO_COLOR", None)
-        os.environ["FORCE_COLOR"] = "1"
+        environment.pop("NO_COLOR", None)
+        environment["FORCE_COLOR"] = "1"
     else:
-        os.environ["NO_COLOR"] = "1"
+        environment["NO_COLOR"] = "1"
 
     # Don't let python do its own thing.
-    os.environ.pop("PYTHON_COLORS", None)
+    environment.pop("PYTHON_COLORS", None)
