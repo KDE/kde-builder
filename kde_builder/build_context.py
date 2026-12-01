@@ -18,6 +18,7 @@ from typing import Any
 from typing import override
 
 import kde_builder
+from kde_builder.console import ColorSettings
 from kde_builder.console import colorize
 from kde_builder.console import set_color_enabled
 from kde_builder.kb_exception import KBRuntimeError
@@ -66,8 +67,14 @@ class BuildContext(PathResolvingOptions):
     LOCKFILE_NAME = ".kde-builder-lock"
     PERSISTENT_FILE_NAME = "kde-builder-persistent-data.json"
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        color_settings: ColorSettings | None = None,
+    ) -> None:
         super().__init__(name="global")
+
+        self._color_settings = ColorSettings.detect() if color_settings is None else color_settings
 
         self.modules: list[Module] = []
         """List of modules to build."""
@@ -104,6 +111,10 @@ class BuildContext(PathResolvingOptions):
         """Stores info from repo-metadata."""
 
         self.options = OptionsSpec.all_global_options_defaults()
+
+    @property
+    def color_settings(self) -> ColorSettings:
+        return self._color_settings
 
     @property
     def config_file(self) -> str:
