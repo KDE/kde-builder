@@ -7,7 +7,6 @@ import sys
 from kde_builder.console.color.env_vars import set_color_env_vars
 from kde_builder.console.color.legacy import LegacyColorizer
 from kde_builder.console.color.settings import ColorSettings
-from kde_builder.console.color.state import legacy_colorizer
 from kde_builder.console.color.stream import ColorStream
 
 _stdout_legacy_colorizer = LegacyColorizer()
@@ -34,13 +33,6 @@ def apply_color_settings_globally(color_settings: ColorSettings) -> None:
     configured = color_settings.get_or_default(None)
     if configured is not None:
         set_color_env_vars(configured)
-
-        # This is the root cause for issue #253, but made visible explicitly.
-        #
-        # See https://invent.kde.org/sdk/kde-builder/-/work_items/253
-        #
-        # TODO: Remove once switch to ColorSettings is complete.
-        legacy_colorizer.set_colorful_output(stdout.is_tty)
 
     _stderr_legacy_colorizer.set_colorful_output(color_settings.enabled_on(stderr.output))
     _stdout_legacy_colorizer.set_colorful_output(color_settings.enabled_on(stdout.output))
