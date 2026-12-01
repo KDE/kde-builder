@@ -5,6 +5,7 @@
 """Emit and log terminal output."""
 
 from kde_builder.console.color import ColorSettings as ColorSettings
+from kde_builder.console.color import ColorStream as ColorStream
 from kde_builder.console.color import inject_color_args as inject_color_args
 from kde_builder.console.color import strip_color_tags as strip_color_tags
 from kde_builder.console.state import apply_color_settings_globally as apply_color_settings_globally
