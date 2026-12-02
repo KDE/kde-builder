@@ -240,8 +240,9 @@ _kde_builder() {
     --no-check-self-updates --cmake-generator --cmake-options --color
     --no-color --compile-commands-export
     --no-compile-commands-export --compile-commands-linking --no-compile-commands-linking
-    --configure-flags --cxxflags --debug --dependency-tree
-    --dependency-tree-fullpath --dest-dir --directory-layout
+    --configure-flags --cxxflags --debug
+    --dependency-list --dependency-paths --dependency-tree
+    --dest-dir --directory-layout
     --generate-clion-project-config
     --no-generate-clion-project-config --generate-config --generate-qtcreator-project-config
     --no-generate-qtcreator-project-config --generate-vscode-project-config
