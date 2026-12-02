@@ -40,6 +40,9 @@ _ARG_DEST = "render_dependency_graph"
 _ARG_GROUP_TITLE = "dependency graph rendering options"
 _ARG_GROUP_DESC = """
 Render (parts of) the dependency graph of the project selection and exit.
+
+The output format of any option that does not use the phrase `pretty-print` in
+its description is intended to be machine-readable and guaranteed to be stable.
 """
 
 
