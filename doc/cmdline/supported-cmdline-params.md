@@ -446,10 +446,12 @@ kdepim: master
 
 (cmdline-dependency-tree)=
 [`--dependency-tree`](cmdline-dependency-tree)  
-Prints the tree of the dependencies, generated from the projects specified in command line.
-The tree will be recursive, i.e. you could see the dependencies of dependencies.
-The output format looks similar to the `tree` utility.
-In addition, each line will have information if the dependency will be built, and if case it will, also a branch to be used.
+Pretty-print the dependency graph of the selected projects as a tree and exit.
+
+All projects, including ignored ones, are displayed, along with a notice whether
+they would be built due to the current configuration.
+
+Explicitly selected projects also indicate which branch they are built from.
 
 (cmdline-dependency-paths)=
 [`--dependency-paths`](cmdline-dependency-paths)  
