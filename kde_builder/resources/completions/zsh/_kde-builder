@@ -25,8 +25,9 @@ _arguments \
   --configure-flags"[Flags to pass to ./configure ]"":argument:" \
   --cxxflags"[Flags to use for building the project]"":argument:" \
   --debug"[Enable debug mode]" \
-  "(--dependency-tree --dependency-tree-fullpath)"--dependency-tree"[Print out dependency information on the projects that would be built]" \
-  "(--dependency-tree --dependency-tree-fullpath)"--dependency-tree-fullpath"[Print out dependency information (fullpath) on the projects that would be built]" \
+  "(--dependency-nodes --dependency-paths --dependency-tree)"--dependency-nodes"[List nodes in the dependency graph (only built)]" \
+  "(--dependency-nodes --dependency-paths --dependency-tree)"--dependency-paths"[List paths in the dependency graph (only built)]" \
+  "(--dependency-nodes --dependency-paths --dependency-tree)"--dependency-tree"[Pretty-print the dependency graph as list of trees]" \
   --dest-dir"[The name a project is given on disk]"":argument:" \
   --directory-layout"[Layout which kde-builder should use when creating source and build directories]"":argument:" \
   "(--generate-clion-project-config --no-generate-clion-project-config)"{--generate-clion-project-config,--no-generate-clion-project-config}"[Generate a clion project config]" \
