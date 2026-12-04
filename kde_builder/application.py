@@ -322,7 +322,7 @@ class Application:
 
         if self._dependency_graph_display_mode != DisplayMode.off:
             self.dependency_resolver.walk_module_dependency_trees(
-                self._dependency_graph_display_mode,
+                self._dependency_graph_display_mode.make_reporter(stdout),
                 modules,
             )
 
