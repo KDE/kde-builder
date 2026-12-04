@@ -464,6 +464,18 @@ project identifier, and edges as a single space character (U+0020).
 
 Safe for machine consumption.
 
+(cmdline-dependency-list)=
+[`--dependency-list`](cmdline-dependency-list)  
+List the set of identifiers of all nodes of the dependency graph of the selected
+projects and exit.
+
+Ignored projects and their dependencies are omitted. However, dependencies that
+can be reached via another path will be included.
+
+The output is an alphabetically sorted list of project identifiers.
+
+Safe for machine consumption.
+
 (cmdline-list-installed)=
 [`--list-installed`](cmdline-list-installed)  
 Print installed projects and exit. This can be used to generate
