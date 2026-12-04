@@ -192,6 +192,46 @@ def _is_built(node_info: NodeInfo) -> bool:
     return node_info["build"]
 
 
+class _ModuleNamesReporter(_AbstractReporter):
+    def __init__(self, color_stream: ColorStream) -> None:
+        super().__init__(color_stream)
+
+        self._module_names: set[str] = set()
+
+    @override
+    def report(self, node_info: NodeInfo, context: Context) -> bool:
+        self._module_names.add(node_info["current_module_name"])
+
+        return True
+
+    @override
+    def flush(self) -> None:
+
+        for module_name in sorted(self._module_names):
+            self._print(module_name)
+
+        super().flush()
+
+
+class _FilteredModuleNamesReporter(_ModuleNamesReporter):
+    def __init__(
+        self,
+        color_stream: ColorStream,
+        *,
+        filter: Callable[[NodeInfo], bool],
+    ) -> None:
+        super().__init__(color_stream)
+
+        self._filter = filter
+
+    @override
+    def report(self, node_info: NodeInfo, context: Context) -> bool:
+        if self._filter(node_info):
+            return super().report(node_info, context)
+
+        return False
+
+
 class DisplayMode(StrEnum):
     """How to display the dependency graph."""
 
@@ -207,6 +247,9 @@ class DisplayMode(StrEnum):
     list_full_paths = "--dependency-paths"
     """List paths of all dependencies of the selected projects."""
 
+    list_module_names = "--dependency-nodes"
+    """List identifiers of all dependencies of the selected projects."""
+
     def make_reporter(self, color_stream: ColorStream) -> Reporter:
         match self:
             case self.tree_pretty:
@@ -215,6 +258,8 @@ class DisplayMode(StrEnum):
                 return _FullPathReporter(color_stream, sep="/")
             case self.list_full_paths:
                 return _FilteredFullPathReporter(color_stream, filter=_is_built)
+            case self.list_module_names:
+                return _FilteredModuleNamesReporter(color_stream, filter=_is_built)
             case _:
                 raise ProgramError(f"{self} not handled")
 
@@ -251,6 +296,14 @@ def inject_dependency_graph_args(parser: argparse.ArgumentParser):
         action="store_const",
         const=DisplayMode.list_full_paths,
         help="list paths in the dependency graph (only built)",
+    )
+
+    mutex.add_argument(
+        DisplayMode.list_module_names.value,
+        dest=_ARG_DEST,
+        action="store_const",
+        const=DisplayMode.list_module_names,
+        help="list nodes in the dependency graph (only built)",
     )
 
 

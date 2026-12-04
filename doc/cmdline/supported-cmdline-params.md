@@ -464,6 +464,19 @@ Nodes are represented by the project identifier, and edges as a space character
 
 Safe for machine consumption.
 
+(cmdline-dependency-nodes)=
+[`--dependency-nodes`](cmdline-dependency-nodes)  
+List nodes in the dependency graph and exit.
+
+The output is a list of nodes in the dependency graph, where every node is a
+project that would be built with the current selection.
+
+Nodes are represented by the project identifier.
+
+The list is alphabetically sorted and deduplicated.
+
+Safe for machine consumption.
+
 (cmdline-list-installed)=
 [`--list-installed`](cmdline-list-installed)  
 Print installed projects and exit. This can be used to generate
