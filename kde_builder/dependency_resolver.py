@@ -46,13 +46,6 @@ its description is intended to be machine-readable and guaranteed to be stable.
 """
 
 
-class Context(TypedDict):
-    """Dependency graph traversal context."""
-
-    stack: list[str]
-    depth: int
-
-
 class NodeInfo(TypedDict):
     """Dependency graph traversal node info."""
 
@@ -69,7 +62,7 @@ class NodeInfo(TypedDict):
 class Reporter(Protocol):
     """Report a visited dependency graph node."""
 
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
         """
         Report that a node in the dependency graph was visited.
 
@@ -87,7 +80,7 @@ class _AbstractReporter(ABC):
         self._color_stream = color_stream
 
     @abstractmethod
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
         pass
 
     def _print(self, text: str) -> None:
@@ -98,8 +91,14 @@ class _AbstractReporter(ABC):
 
 
 class _TreePrettyReporter(_AbstractReporter):
+    def __init__(self, color_stream: ColorStream) -> None:
+        super().__init__(color_stream)
+
+        self._connector_stack: list[str] = [""]
+        self._depth = 0
+
     @override
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
 
         depth = node_info["depth"]
         index = node_info["idx"]
@@ -111,24 +110,22 @@ class _TreePrettyReporter(_AbstractReporter):
         build_status = "g[built]" if build else "r[not built]"
         status_info = f"({build_status}: {current_branch})" if current_branch else f"({build_status})"
 
-        connector_stack = context["stack"]
+        prefix = self._connector_stack.pop()
 
-        prefix = connector_stack.pop()
+        while self._depth > depth:
+            prefix = self._connector_stack.pop()
+            self._depth -= 1
 
-        while context["depth"] > depth:
-            prefix = connector_stack.pop()
-            context["depth"] -= 1
-
-        connector_stack.append(prefix)
+        self._connector_stack.append(prefix)
 
         if depth == 0:
             connector = prefix + " ── "
-            connector_stack.append(prefix + (" " * 4))
+            self._connector_stack.append(prefix + (" " * 4))
         else:
             connector = prefix + ("└── " if index == count else "├── ")
-            connector_stack.append(prefix + (" " * 4 if index == count else "│   "))
+            self._connector_stack.append(prefix + (" " * 4 if index == count else "│   "))
 
-        context["depth"] = depth + 1
+        self._depth += 1
 
         self._print(connector + current_module_name + " " + status_info)
 
@@ -146,26 +143,27 @@ class _FullPathReporter(_AbstractReporter):
 
         self._sep = sep
 
+        self._prefix_stack: list[str] = [""]
+        self._depth = 0
+
     @override
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
 
         depth = node_info["depth"]
         current_module_name = node_info["current_module_name"]
 
-        connector_stack = context["stack"]
+        prefix = self._prefix_stack.pop()
 
-        prefix = connector_stack.pop()
+        while self._depth > depth:
+            prefix = self._prefix_stack.pop()
+            self._depth -= 1
 
-        while context["depth"] > depth:
-            prefix = connector_stack.pop()
-            context["depth"] -= 1
-
-        connector_stack.append(prefix)
+        self._prefix_stack.append(prefix)
 
         connector = prefix
-        connector_stack.append(prefix + current_module_name + self._sep)
+        self._prefix_stack.append(prefix + current_module_name + self._sep)
 
-        context["depth"] = depth + 1
+        self._depth = depth + 1
         self._print(connector + current_module_name)
 
         return True
@@ -184,9 +182,9 @@ class _FilteredFullPathReporter(_FullPathReporter):
         self._filter = filter
 
     @override
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
         if self._filter(node_info):
-            return super().report(node_info, context)
+            return super().report(node_info)
 
         return False
 
@@ -202,7 +200,7 @@ class _ModuleNamesReporter(_AbstractReporter):
         self._module_names: set[str] = set()
 
     @override
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
         self._module_names.add(node_info["current_module_name"])
 
         return True
@@ -228,9 +226,9 @@ class _FilteredModuleNamesReporter(_ModuleNamesReporter):
         self._filter = filter
 
     @override
-    def report(self, node_info: NodeInfo, context: Context) -> bool:
+    def report(self, node_info: NodeInfo) -> bool:
         if self._filter(node_info):
-            return super().report(node_info, context)
+            return super().report(node_info)
 
         return False
 
@@ -801,7 +799,7 @@ class DependencyResolver:
         self._run_dependency_vote()
         return
 
-    def _descend_module_graph(self, node_info: NodeInfo, context: Context, reporter: Reporter) -> None:
+    def _descend_module_graph(self, node_info: NodeInfo, reporter: Reporter) -> None:
         module_graph = self.dependency_graph
         depth = node_info["depth"]
         current_module_name = node_info["current_module_name"]
@@ -809,7 +807,7 @@ class DependencyResolver:
 
         sub_graph = module_graph[current_module_name]
 
-        if not reporter.report(node_info, context):
+        if not reporter.report(node_info):
             return
 
         depth += 1
@@ -833,7 +831,7 @@ class DependencyResolver:
                 "parent_branch": current_branch,
             }
 
-            self._descend_module_graph(item_info, context, reporter)
+            self._descend_module_graph(item_info, reporter)
 
             item_index += 1
 
@@ -841,11 +839,6 @@ class DependencyResolver:
         module_graph = self.dependency_graph
         item_count = len(modules)
         item_index = 1
-
-        context: Context = {
-            "stack": [""],
-            "depth": 0,
-        }
 
         for module in modules:
             module_name = module.name
@@ -862,7 +855,7 @@ class DependencyResolver:
                 "parent_branch": "",
             }
 
-            self._descend_module_graph(info, context, reporter)
+            self._descend_module_graph(info, reporter)
 
             item_index += 1
 
