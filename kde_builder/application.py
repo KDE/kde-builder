@@ -327,7 +327,7 @@ class Application:
                 modules,
             )
 
-            return
+            sys.exit(0)  # Don't use app.finish(), we don't have a lockfile.
 
         modules = self.dependency_resolver.sort_modules_into_build_order()
 
