@@ -102,6 +102,16 @@ class _AbstractReporter(ABC):
 
 
 class _TreePrettyReporter(_AbstractReporter):
+    """Pretty-prints the dependency graph as a tree."""
+
+    _ROOT_LEAF_MARKER = " ── "
+    _NODE_LEAF_MARKER = "├── "
+    _LAST_LEAF_MARKER = "└── "
+
+    _ROOT_BRANCH_REPR = "    "
+    _NODE_BRANCH_REPR = "│   "
+    _LAST_BRANCH_REPR = "    "
+
     def __init__(self, color_stream: ColorStream) -> None:
         super().__init__(color_stream)
 
@@ -123,11 +133,14 @@ class _TreePrettyReporter(_AbstractReporter):
         self._connector_stack.append(prefix)
 
         if node.is_root:
-            connector = prefix + " ── "
-            self._connector_stack.append(prefix + (" " * 4))
+            connector = self._ROOT_LEAF_MARKER
+            self._connector_stack.append(prefix + self._ROOT_BRANCH_REPR)
+        elif node.is_last:
+            connector = prefix + self._LAST_LEAF_MARKER
+            self._connector_stack.append(prefix + self._LAST_BRANCH_REPR)
         else:
-            connector = prefix + ("└── " if node.is_last else "├── ")
-            self._connector_stack.append(prefix + (" " * 4 if node.is_last else "│   "))
+            connector = prefix + self._NODE_LEAF_MARKER
+            self._connector_stack.append(prefix + self._NODE_BRANCH_REPR)
 
         self._depth += 1
 
