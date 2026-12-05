@@ -11,13 +11,13 @@ import logging
 import re
 from abc import ABC
 from abc import abstractmethod
+from dataclasses import dataclass
 from enum import StrEnum
 from functools import cmp_to_key
 from io import TextIOWrapper
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Protocol
-from typing import TypedDict
 from typing import override
 
 import kde_builder
@@ -46,23 +46,33 @@ its description is intended to be machine-readable and guaranteed to be stable.
 """
 
 
-class NodeInfo(TypedDict):
-    """Dependency graph traversal node info."""
+@dataclass
+class Node:
+    """A node in a dependency graph."""
 
-    current_module_name: str
-    current_branch: str
-    parent_module_name: str
-    parent_branch: str
+    group_idx: int
+    group_len: int
+
     depth: int
-    idx: int
-    count: int
+
+    module_name: str
+    branch: str
+
     build: bool
+
+    @property
+    def is_last(self) -> bool:
+        return (self.group_idx + 1) == self.group_len
+
+    @property
+    def is_root(self) -> bool:
+        return self.depth == 0
 
 
 class Reporter(Protocol):
     """Report a visited dependency graph node."""
 
-    def report(self, node_info: NodeInfo) -> bool:
+    def report(self, node: Node) -> bool:
         """
         Report that a node in the dependency graph was visited.
 
@@ -80,7 +90,7 @@ class _AbstractReporter(ABC):
         self._color_stream = color_stream
 
     @abstractmethod
-    def report(self, node_info: NodeInfo) -> bool:
+    def report(self, node: Node) -> bool:
         pass
 
     def _print(self, text: str) -> None:
@@ -98,36 +108,29 @@ class _TreePrettyReporter(_AbstractReporter):
         self._depth = 0
 
     @override
-    def report(self, node_info: NodeInfo) -> bool:
+    def report(self, node: Node) -> bool:
 
-        depth = node_info["depth"]
-        index = node_info["idx"]
-        count = node_info["count"]
-        build = node_info["build"]
-        current_module_name = node_info["current_module_name"]
-        current_branch = node_info["current_branch"]
-
-        build_status = "g[built]" if build else "r[not built]"
-        status_info = f"({build_status}: {current_branch})" if current_branch else f"({build_status})"
+        build_status = "g[built]" if node.build else "r[not built]"
+        status_info = f"({build_status}: {node.branch})" if node.branch else f"({build_status})"
 
         prefix = self._connector_stack.pop()
 
-        while self._depth > depth:
+        while self._depth > node.depth:
             prefix = self._connector_stack.pop()
             self._depth -= 1
 
         self._connector_stack.append(prefix)
 
-        if depth == 0:
+        if node.is_root:
             connector = prefix + " ── "
             self._connector_stack.append(prefix + (" " * 4))
         else:
-            connector = prefix + ("└── " if index == count else "├── ")
-            self._connector_stack.append(prefix + (" " * 4 if index == count else "│   "))
+            connector = prefix + ("└── " if node.is_last else "├── ")
+            self._connector_stack.append(prefix + (" " * 4 if node.is_last else "│   "))
 
         self._depth += 1
 
-        self._print(connector + current_module_name + " " + status_info)
+        self._print(connector + node.module_name + " " + status_info)
 
         return True
 
@@ -147,24 +150,21 @@ class _FullPathReporter(_AbstractReporter):
         self._depth = 0
 
     @override
-    def report(self, node_info: NodeInfo) -> bool:
-
-        depth = node_info["depth"]
-        current_module_name = node_info["current_module_name"]
+    def report(self, node: Node) -> bool:
 
         prefix = self._prefix_stack.pop()
 
-        while self._depth > depth:
+        while self._depth > node.depth:
             prefix = self._prefix_stack.pop()
             self._depth -= 1
 
         self._prefix_stack.append(prefix)
 
         connector = prefix
-        self._prefix_stack.append(prefix + current_module_name + self._sep)
+        self._prefix_stack.append(prefix + node.module_name + self._sep)
 
-        self._depth = depth + 1
-        self._print(connector + current_module_name)
+        self._depth = node.depth + 1
+        self._print(connector + node.module_name)
 
         return True
 
@@ -174,7 +174,7 @@ class _FilteredFullPathReporter(_FullPathReporter):
         self,
         color_stream: ColorStream,
         *,
-        filter: Callable[[NodeInfo], bool],
+        filter: Callable[[Node], bool],
         sep: str = " ",
     ) -> None:
         super().__init__(color_stream, sep=sep)
@@ -182,15 +182,15 @@ class _FilteredFullPathReporter(_FullPathReporter):
         self._filter = filter
 
     @override
-    def report(self, node_info: NodeInfo) -> bool:
-        if self._filter(node_info):
-            return super().report(node_info)
+    def report(self, node: Node) -> bool:
+        if self._filter(node):
+            return super().report(node)
 
         return False
 
 
-def _is_built(node_info: NodeInfo) -> bool:
-    return node_info["build"]
+def _is_built(node: Node) -> bool:
+    return node.build
 
 
 class _ModuleNamesReporter(_AbstractReporter):
@@ -200,8 +200,8 @@ class _ModuleNamesReporter(_AbstractReporter):
         self._module_names: set[str] = set()
 
     @override
-    def report(self, node_info: NodeInfo) -> bool:
-        self._module_names.add(node_info["current_module_name"])
+    def report(self, node: Node) -> bool:
+        self._module_names.add(node.module_name)
 
         return True
 
@@ -219,16 +219,16 @@ class _FilteredModuleNamesReporter(_ModuleNamesReporter):
         self,
         color_stream: ColorStream,
         *,
-        filter: Callable[[NodeInfo], bool],
+        filter: Callable[[Node], bool],
     ) -> None:
         super().__init__(color_stream)
 
         self._filter = filter
 
     @override
-    def report(self, node_info: NodeInfo) -> bool:
-        if self._filter(node_info):
-            return super().report(node_info)
+    def report(self, node: Node) -> bool:
+        if self._filter(node):
+            return super().report(node)
 
         return False
 
@@ -799,65 +799,45 @@ class DependencyResolver:
         self._run_dependency_vote()
         return
 
-    def _descend_module_graph(self, node_info: NodeInfo, reporter: Reporter) -> None:
-        module_graph = self.dependency_graph
-        depth = node_info["depth"]
-        current_module_name = node_info["current_module_name"]
-        current_branch = node_info["current_branch"]
+    def _descend_module_graph(self, node: Node, reporter: Reporter) -> None:
 
-        sub_graph = module_graph[current_module_name]
-
-        if not reporter.report(node_info):
+        if not reporter.report(node):
             return
 
-        depth += 1
+        module_names = list(self.dependency_graph[node.module_name]["deps"].keys())
 
-        module_names = list(sub_graph["deps"].keys())
+        depth = node.depth + 1
+        group_len = len(module_names)
 
-        item_count = len(module_names)
-        item_index = 1
+        for idx, module_name in enumerate(module_names):
+            dependency_graph = self.dependency_graph[module_name]
+            dependency = Node(
+                group_idx=idx,
+                group_len=group_len,
+                depth=depth,
+                module_name=module_name,
+                branch=str(dependency_graph.get("branch", "")),
+                build=bool(dependency_graph.get("build", False)),
+            )
 
-        for module_name in module_names:
-            sub_graph = module_graph[module_name]
-            branch = sub_graph.get("branch", "")
-            item_info: NodeInfo = {
-                "build": sub_graph["build"],
-                "depth": depth,
-                "idx": item_index,
-                "count": item_count,
-                "current_module_name": module_name,
-                "current_branch": branch,
-                "parent_module_name": current_module_name,
-                "parent_branch": current_branch,
-            }
-
-            self._descend_module_graph(item_info, reporter)
-
-            item_index += 1
+            self._descend_module_graph(dependency, reporter)
 
     def walk_module_dependency_trees(self, reporter: Reporter, modules: list[Module]) -> None:
-        module_graph = self.dependency_graph
-        item_count = len(modules)
-        item_index = 1
 
-        for module in modules:
-            module_name = module.name
-            sub_graph = module_graph[module_name]
-            branch = sub_graph.get("branch", "")
-            info: NodeInfo = {
-                "build": sub_graph["build"],
-                "depth": 0,
-                "idx": item_index,
-                "count": item_count,
-                "current_module_name": module_name,
-                "current_branch": branch,
-                "parent_module_name": "",
-                "parent_branch": "",
-            }
+        group_len = len(modules)
 
-            self._descend_module_graph(info, reporter)
+        for group_idx, module in enumerate(modules):
+            dependency_graph = self.dependency_graph[module.name]
+            node = Node(
+                group_idx=group_idx,
+                group_len=group_len,
+                depth=0,
+                module_name=module.name,
+                branch=str(dependency_graph.get("branch", "")),
+                build=bool(dependency_graph.get("build", False)),
+            )
 
-            item_index += 1
+            self._descend_module_graph(node, reporter)
 
         reporter.flush()
 
