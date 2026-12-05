@@ -165,25 +165,28 @@ class _FullPathReporter(_AbstractReporter):
 
         self._sep = sep
 
-        self._prefix_stack: list[str] = [""]
-        self._depth = 0
+        self._module_names: list[str] = []
 
     @override
     def report(self, node: Node) -> bool:
 
-        prefix = self._prefix_stack.pop()
+        depth_delta = (node.depth + 1) - len(self._module_names)
 
-        while self._depth > node.depth:
-            prefix = self._prefix_stack.pop()
-            self._depth -= 1
+        if depth_delta > 1:
+            err = ProgramError("Skipped nodes when traversing dependency graph.")
+            err.add_note(f"Max depth: {len(self._module_names)}")
+            err.add_note(f"Node depth: {node.depth}")
+            raise err
 
-        self._prefix_stack.append(prefix)
+        if depth_delta == 0:
+            self._module_names[-1] = node.module_name
+        elif depth_delta > 0:
+            self._module_names.append(node.module_name)
+        else:
+            del self._module_names[node.depth + 1 :]
+            self._module_names[-1] = node.module_name
 
-        connector = prefix
-        self._prefix_stack.append(prefix + node.module_name + self._sep)
-
-        self._depth = node.depth + 1
-        self._print(connector + node.module_name)
+        self._print(self._sep.join(self._module_names))
 
         return True
 
