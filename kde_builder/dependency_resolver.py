@@ -104,7 +104,7 @@ class _AbstractReporter(ABC):
 class _TreePrettyReporter(_AbstractReporter):
     """Pretty-prints the dependency graph as a tree."""
 
-    _ROOT_LEAF_MARKER = " ── "
+    _ROOT_LEAF_MARKER = "  • "
     _NODE_LEAF_MARKER = "├── "
     _LAST_LEAF_MARKER = "└── "
 
