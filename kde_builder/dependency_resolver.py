@@ -114,31 +114,43 @@ class _TreePrettyReporter(_AbstractReporter):
     def __init__(self, color_stream: ColorStream) -> None:
         super().__init__(color_stream)
 
-        self._connector_stack: list[str] = [""]
-        self._depth = 0
+        self._branch_repr_prefix = ""
+        self._branch_repr_stack: list[str] = []
 
     @override
     def report(self, node: Node) -> bool:
 
-        prefix = self._connector_stack.pop()
+        depth_delta = (node.depth + 1) - len(self._branch_repr_stack)
 
-        while self._depth > node.depth:
-            prefix = self._connector_stack.pop()
-            self._depth -= 1
+        if depth_delta > 1:
+            err = ProgramError("Skipped nodes when traversing dependency graph.")
+            err.add_note(f"Max depth: {len(self._branch_repr_stack)}")
+            err.add_note(f"Node depth: {node.depth}")
+            raise err
 
-        self._connector_stack.append(prefix)
+        if node.is_root:
+            branch_repr = self._ROOT_BRANCH_REPR
+        elif node.is_last:
+            branch_repr = self._LAST_BRANCH_REPR
+        else:
+            branch_repr = self._NODE_BRANCH_REPR
+
+        if depth_delta == 0:
+            self._branch_repr_stack[-1] = branch_repr
+        elif depth_delta > 0:
+            self._branch_repr_stack.append(branch_repr)
+            self._branch_repr_prefix = "".join(self._branch_repr_stack[:-1])
+        else:
+            del self._branch_repr_stack[node.depth + 1 :]
+            self._branch_repr_stack[-1] = branch_repr
+            self._branch_repr_prefix = "".join(self._branch_repr_stack[:-1])
 
         if node.is_root:
             connector = self._ROOT_LEAF_MARKER
-            self._connector_stack.append(prefix + self._ROOT_BRANCH_REPR)
         elif node.is_last:
-            connector = prefix + self._LAST_LEAF_MARKER
-            self._connector_stack.append(prefix + self._LAST_BRANCH_REPR)
+            connector = self._branch_repr_prefix + self._LAST_LEAF_MARKER
         else:
-            connector = prefix + self._NODE_LEAF_MARKER
-            self._connector_stack.append(prefix + self._NODE_BRANCH_REPR)
-
-        self._depth += 1
+            connector = self._branch_repr_prefix + self._NODE_LEAF_MARKER
 
         if node.build:
             build_status = "g[built]"
