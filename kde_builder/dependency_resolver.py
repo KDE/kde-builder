@@ -121,9 +121,6 @@ class _TreePrettyReporter(_AbstractReporter):
     @override
     def report(self, node: Node) -> bool:
 
-        build_status = "g[built]" if node.build else "r[not built]"
-        status_info = f"({build_status}: {node.branch})" if node.branch else f"({build_status})"
-
         prefix = self._connector_stack.pop()
 
         while self._depth > node.depth:
@@ -144,7 +141,15 @@ class _TreePrettyReporter(_AbstractReporter):
 
         self._depth += 1
 
-        self._print(connector + node.module_name + " " + status_info)
+        if node.build:
+            build_status = "g[built]"
+        else:
+            build_status = "r[not built]"
+
+        if node.branch:
+            build_status = f"{build_status}: {node.branch}"
+
+        self._print(f"{connector}{node.module_name} ({build_status})")
 
         return True
 
