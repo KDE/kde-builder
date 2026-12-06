@@ -8,9 +8,9 @@ import os
 import sys
 from typing import Generator
 
-from kde_builder.console.protocols import OutputProtocol
+from kde_builder.console.protocols import StdStreamLike
 
-_output: OutputProtocol = sys.stdout
+_output: StdStreamLike = sys.stdout
 _is_tty = _output.isatty()
 
 
@@ -19,14 +19,14 @@ def is_tty() -> bool:
     return _is_tty
 
 
-def use_as_output(stream: OutputProtocol):
+def use_as_output(stream: StdStreamLike):
     """
     Set the stream to be used as output stream.
 
     This does not replace `sys.stdout`. See `redirect_stdout()`.
     """
-    if not isinstance(stream, OutputProtocol):
-        raise TypeError(f"stream does not implement {OutputProtocol.__qualname__}")
+    if not isinstance(stream, StdStreamLike):
+        raise TypeError(f"stream does not implement {StdStreamLike.__qualname__}")
 
     global _output, _is_tty
 

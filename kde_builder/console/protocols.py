@@ -7,7 +7,7 @@ from typing import runtime_checkable
 
 
 @runtime_checkable
-class OutputProtocol(Protocol):
+class StdStreamLike(Protocol):
     """Set of methods required for output streams."""
 
     def isatty(self) -> bool:

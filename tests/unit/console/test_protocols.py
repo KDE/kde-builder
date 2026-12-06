@@ -7,14 +7,14 @@ import sys
 
 import pytest
 
-from kde_builder.console.protocols import OutputProtocol
+from kde_builder.console.protocols import StdStreamLike
 
 
 def test_protocol_matches_stdout(capsys: pytest.CaptureFixture[str]):
     with capsys.disabled():
-        assert isinstance(sys.stdout, OutputProtocol)
+        assert isinstance(sys.stdout, StdStreamLike)
 
 
 def test_protocol_matches_stderr(capsys: pytest.CaptureFixture[str]):
     with capsys.disabled():
-        assert isinstance(sys.stderr, OutputProtocol)
+        assert isinstance(sys.stderr, StdStreamLike)
