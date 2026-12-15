@@ -659,7 +659,7 @@ The corresponding configuration file option is
 [generate-vscode-project-config](#conf-generate-vscode-project-config).
 
 (cmdline-generate-qtcreator-project-config)=
-[`--generate-qtcreator-project-config`](cmdline-generate-clion-project-config), `--no-generate-qtcreator-project-config`  
+[`--generate-qtcreator-project-config`](cmdline-generate-qtcreator-project-config), `--no-generate-qtcreator-project-config`  
 Generate a `.qtcreator` directory with files that can be used for copying to the Qt Creator configuration
 for building and debugging. This option is disabled by default.
 
