@@ -80,11 +80,13 @@ class FirstRun:
         with open(f"{deps_data_path}/{vendor}.ini", "r") as file:
             while line := file.readline():
                 line = line.removesuffix("\n")
+                if "#" in line:
+                    line = line.split("#")[0].strip()
                 if match := re.match(r"^\[ *([^ ]+) *]$", line):
                     cur_key = match.group(1)
                     packages[cur_key] = []
                     continue
-                if line.startswith("#") or line == "":
+                if line == "":
                     continue
                 packages[cur_key].append(line)
         return packages
