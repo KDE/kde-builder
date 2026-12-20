@@ -248,8 +248,9 @@ class BuildSystemKDECMake(BuildSystem):
 
         logger_buildsystem.info("\tRunning test suite...")
         build_command = self.default_build_command()
+        builddir = module.fullpath("build")
 
-        exitcode = Util.run_logged(module, "test-results", None, [build_command, "test"])
+        exitcode = Util.run_logged(module, "test-results", builddir, [build_command, "test"])
         result = Util.good_exitcode(exitcode)
 
         if not result:
