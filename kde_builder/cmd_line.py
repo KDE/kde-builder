@@ -135,6 +135,9 @@ class Cmdline:
         # This way the arguments after --run could start with "-" or "--".
         opt = OptionsSpec.get_option_by_name("run")
         parser.add_argument(*opt.dashed(), dest="start_program", nargs=argparse.REMAINDER, help=opt.help)
+        # TODO: Convert this soft-deprecation into a proper deprecation at some point.
+        # See https://invent.kde.org/sdk/kde-builder/-/work_items/260
+        parser.add_argument("--start-program", dest="start_program", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
 
         def validate_set_project_option_value(inp_str: str):
             try:

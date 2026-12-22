@@ -48,7 +48,7 @@ The corresponding configuration file option is
 [ignore-projects](#conf-ignore-projects).
 
 (cmdline-run)=
-[`--run`](cmdline-run) (or `--start-program`) \[-f\|--fork\] \<program\> \[parameters ...\]  
+[`--run`](cmdline-run) \[-f\|--fork\] \<program\> \[parameters ...\]  
 This option interprets the next item on the command line as a program to
 run, and kde-builder will then finish reading the configuration file,
 source the `prefix.sh` to apply environment variables, and then execute
