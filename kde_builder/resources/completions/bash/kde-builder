@@ -264,6 +264,7 @@ _kde_builder() {
     --generate-config
     --generate-qtcreator-project-config --no-generate-qtcreator-project-config
     --generate-vscode-project-config --no-generate-vscode-project-config
+    --git-push-protocol
     --git-user
     --help -h
     --hold-performance-profile --no-hold-performance-profile
@@ -377,7 +378,7 @@ _kde_builder() {
             ;;
         --binpath|--branch-group|--branch|--build-dir|--cmake-generator|--cmake-options|\
         --configure-flags|--cxxflags|--dest-dir|\
-        --directory-layout|--git-user|--install-dir|--libname|--libpath|\
+        --directory-layout|--git-push-protocol|--git-user|--install-dir|--libname|--libpath|\
         --log-dir|--make-install-prefix|--make-options|--meson-options|--nice|--niceness|\
         --ninja-options|--num-cores-low-mem|--num-cores|--override-build-system|\
         --persistent-data-file|--qmake-options|--qt-install-dir|--query|\

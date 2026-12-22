@@ -83,6 +83,7 @@ class OptionsSpec:
         Option(name="cxxflags", default="-pipe", help="Flags to use for building the project"),
         Option(name="directory-layout", default="flat", help="Layout which kde-builder should use when creating source and build directories"),
         Option(name="dest-dir", default="${MODULE}", help="The name a project is given on disk"),
+        Option(name="git-push-protocol", default="git", help="Transport protocol for pushing to KDE Git repositories"),
         Option(name="git-user", default="", help="Specify user identity for newly cloned projects"),
         Option(name="install-dir", default=os.path.expanduser("~") + "/kde/usr", help="Where to install the project after it is built"),
         Option(name="libname", default=libname, help="Default name of the installed library directory"),
@@ -138,7 +139,6 @@ class OptionsSpec:
     global_options_private = [
         Option(name="build-configs-dir", default=os.environ.get("XDG_STATE_HOME", os.path.expanduser("~") + "/.local/state") + "/sysadmin-repo-metadata/build-configs", help=""),
         Option(name="filter-out-phases", default="", help=""),
-        Option(name="git-push-protocol", default="git", help=""),
         Option(name="git-repository-base", default={"qt6-copy": "https://invent.kde.org/qt/qt/", "_": "fake/"}, help=""),
         Option(name="post-install-commands", default=[], help="List of commands to run after project install"),
         Option(name="repository", default="kde-projects", help=""),

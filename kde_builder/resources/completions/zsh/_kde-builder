@@ -34,6 +34,7 @@ _arguments \
   --generate-config"[Installs a base config file]" \
   "(--generate-qtcreator-project-config --no-generate-qtcreator-project-config)"{--generate-qtcreator-project-config,--no-generate-qtcreator-project-config}"[Generate a qtcreator project config]" \
   "(--generate-vscode-project-config --no-generate-vscode-project-config)"{--generate-vscode-project-config,--no-generate-vscode-project-config}"[Generate a vscode project config]" \
+  --git-push-protocol"[Transport protocol for pushing to KDE Git repositories]"":argument:" \
   --git-user"[Specify user identity for newly cloned projects]"":argument:" \
   "(--help -h)"{--help,-h}"[Displays help on commandline options]" \
   "(--hold-performance-profile --no-hold-performance-profile)"{--hold-performance-profile,--no-hold-performance-profile}"[Use power-profiles-daemon to hold performance profile]" \
