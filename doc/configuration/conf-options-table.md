@@ -838,7 +838,7 @@ For all other projects, you need to specify the correct url in this option yours
 If using [git-repository-base](conf-git-repository-base), the url is resolved as a prefix name,
 followed immediately by the given project name.
 
-Related command-line option: [--repository](#cmdline-repository).
+The option `repository` cannot be used from command line.
 
 (conf-revision)=
 [`revision`](conf-revision)

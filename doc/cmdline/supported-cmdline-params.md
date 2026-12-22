@@ -273,11 +273,6 @@ The corresponding configuration file option is
 The corresponding configuration file option is
 [remove-after-install](#conf-remove-after-install).
 
-(cmdline-repository)=
-[`--repository`](cmdline-repository)  
-The corresponding configuration file option is
-[repository](#conf-repository).
-
 (cmdline-run-tests)=
 [`--run-tests`](cmdline-run-tests), `--no-run-tests`  
 The corresponding configuration file option is
