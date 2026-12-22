@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2025 Ghanshyam Gupta <gk7778999@gmail.com>
+# SPDX-FileCopyrightText: 2026 Andrew Shark <ashark@linuxcomp.ru>
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -234,35 +235,99 @@ _kde_builder() {
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
     local all_opts="
-    --all-config-projects --all-kde-projects --async --no-async --binpath --branch-group
-    --branch --build-dir --build-only --no-build --build-system-only
-    --check-self-updates
-    --no-check-self-updates --cmake-generator --cmake-options --color
-    --no-color --compile-commands-export
-    --no-compile-commands-export --compile-commands-linking --no-compile-commands-linking
-    --configure-flags --cxxflags --debug
-    --dependency-nodes --dependency-paths --dependency-tree
-    --dest-dir --directory-layout
-    --generate-clion-project-config
-    --no-generate-clion-project-config --generate-config --generate-qtcreator-project-config
-    --no-generate-qtcreator-project-config --generate-vscode-project-config
-    --no-generate-vscode-project-config --git-user --help -h --hold-performance-profile --no-hold-performance-profile
-    --hold-work-branches --no-hold-work-branches --ignore-projects -! --include-dependencies
-    --no-include-dependencies -D -d --initial-setup --install-dir --install-distro-packages
-    --install-login-session --no-install-login-session --install-login-session-only
-    --install-only --no-install --libname --libpath --list-installed --log-dir
-    --make-install-prefix --make-options --meson-options --metadata-only --nice --niceness
-    --ninja-options --no-metadata -M --no-src -S -s --num-cores-low-mem --num-cores
-    --override-build-system --persistent-data-file --dry-run --pretend -p --purge-old-logs
-    --no-purge-old-logs --qmake-options --qt-install-dir --query --rc-file --rebuild-failures
-    --reconfigure --clean-build-first --clean-build -c --remove-after-install --resume
-    --after --resume-after -a --from --resume-from -f -R
-    --revision --run-tests --no-run-tests --self-update --set-project-option-value --show-info
-    --source-dir --source-when-start-program --src-only
-    --stop-after --to --stop-before --until --stop-on-failure --no-stop-on-failure --tag --target
-    --taskset-cpu-list --uninstall --use-clean-install --no-use-clean-install
+    --all-config-projects
+    --all-kde-projects
+    --async --no-async
+    --binpath
+    --branch
+    --branch-group
+    --build-dir
+    --build-only
+    --build-system-only
+    --check-self-updates --no-check-self-updates
+    --clean-build -c
+    --clean-build-first
+    --cmake-generator
+    --cmake-options
+    --color --no-color
+    --compile-commands-export --no-compile-commands-export
+    --compile-commands-linking --no-compile-commands-linking
+    --configure-flags
+    --cxxflags
+    --debug
+    --dependency-nodes
+    --dependency-paths
+    --dependency-tree
+    --dest-dir
+    --directory-layout
+    --generate-clion-project-config --no-generate-clion-project-config
+    --generate-config
+    --generate-qtcreator-project-config --no-generate-qtcreator-project-config
+    --generate-vscode-project-config --no-generate-vscode-project-config
+    --git-user
+    --help -h
+    --hold-performance-profile --no-hold-performance-profile
+    --hold-work-branches --no-hold-work-branches
+    --ignore-projects -!
+    --include-dependencies -d --no-include-dependencies -D
+    --initial-setup
+    --install-dir
+    --install-distro-packages
+    --install-login-session --no-install-login-session
+    --install-login-session-only
+    --install-only
+    --libname
+    --libpath
+    --list-installed
+    --log-dir
+    --log-level
+    --make-install-prefix
+    --make-options
+    --meson-options
+    --metadata-only
+    --nice --niceness
+    --ninja-options
+    --no-build
+    --no-install
+    --no-metadata -M
+    --no-src -S
+    --num-cores
+    --num-cores-low-mem
+    --override-build-system
+    --persistent-data-file
+    --pretend -p --dry-run
+    --prompt-answer
+    --purge-old-logs --no-purge-old-logs
+    --qmake-options
+    --qt-install-dir
+    --query
+    --rc-file
+    --rebuild-failures
+    --reconfigure
+    --remove-after-install
+    --resume
+    --resume-after --after -a
+    --resume-from --from -f
+    --revision
+    --run
+    --run-tests --no-run-tests
+    -R
+    --self-update
+    --set-project-option-value
+    --show-info
+    --source-dir
+    --source-when-start-program
+    --src-only -s
+    --stop-after --to
+    --stop-before --until
+    --stop-on-failure --no-stop-on-failure
+    --tag
+    --target
+    --taskset-cpu-list
+    --uninstall
+    --use-clean-install --no-use-clean-install
     --use-idle-io-priority --no-use-idle-io-priority
-    --version -v --run
+    --version -v
     "
 
     # Check if we're in --run mode
