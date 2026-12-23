@@ -485,7 +485,7 @@ class BuildSystemKDECMake(BuildSystem):
         if make_options is None:
             make_options = []
 
-        args = args + ["cmake", "--build", "."]
+        args = args + ["cmake", "--build", self.module.fullpath("build")]
         if targets:
             args.extend(["--target", *targets])
         if make_options:
