@@ -5,6 +5,7 @@ SPDX-PackageDownloadLocation = "https://invent.kde.org/sdk/kde-builder"
 
 [[annotations]]
 path = [
+    "CHANGELOG.md",
     ".gitignore",
     ".idea/**",
     "kde_builder/resources/00-plasma.conf.in",

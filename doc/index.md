@@ -13,5 +13,4 @@ configuration/index
 cmdline/index
 using-kde-builder/index
 developer/index
-misc/index
 ```
