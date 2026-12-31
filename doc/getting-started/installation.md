@@ -4,40 +4,46 @@
 If you plan to work on KDE Builder, see the [](#dev-env-setup) section instead.
 ```
 
-The preferred installation method is using `uv`.
+## Tagged Releases
 
-However, you can choose [alternative installation](#alternative-installation) methods if needed.
+KDE Builder [tags] releases semi-periodically. You can install them by following
+the instructions in this section.
 
-(install-with-uv)=
-## Install with uv
 
-1. Install the `uv` utility using your preferred method. See the [official documentation](https://docs.astral.sh/uv/getting-started/installation/) for available options.
+[tags]: https://invent.kde.org/sdk/kde-builder/-/tags
 
-   You do not need to install Python manually. `uv` will automatically manage the required Python version inside the virtual environment.
 
-2. Install `kde-builder` as a global tool. Choose one of the following versions:
+(python-packages)=
+### Python Packages
 
-    **Master version** (latest development changes):
-    ```bash
-    uv tool install "git+https://invent.kde.org/sdk/kde-builder.git"
-    ```
+KDE Builder is a standard Python package, and can therefore be installed using
+the Python package manager of your choice.
 
-    **Specific tag version** (stable release):
-    ```bash
-    uv tool install "git+https://invent.kde.org/sdk/kde-builder.git@v26.10"
-    ```
-
-3. Verify the installation by running:
-    ```bash
-    kde-builder --version
-    ```
-
-(alternative-installation)=
-## Alternative Installation
-
-### Using pipx
-
-If `uv` is unavailable on your system, you can fall back to `pipx`. For example:
-```bash
-pipx install "git+https://invent.kde.org/sdk/kde-builder.git"
+```{note}
+This installation method will only install the Python package. You will have to
+install shell completions manually.
 ```
+
+You can use [uv] to install KDE Builder along with a supported Python version:
+
+{{ install_with_uv_command }}
+
+You can also use [pipx] if you prefer:
+
+{{ install_with_pip_command }}
+
+To upgrade from older versions, simply re-run the chosen command, replacing the
+version as needed.
+
+
+[pipx]: https://pipx.pypa.io
+[uv]: https://docs.astral.sh/uv/
+
+
+## Development Versions
+
+Development versions of KDE Builder can be installed by performing a [Python
+package installation](#python-packages), replacing {{ git_tag_code }} with
+{{ default_branch_code }} or some other Git reference.
+
+You may also want to consider following the [](#dev-env-setup) guide.

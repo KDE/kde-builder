@@ -17,6 +17,7 @@ path = [
     "kde_builder/resources/vscode/**",
     "kde_builder/resources/qtcreator/**",
     "doc/_static/**.png",
+    "doc/substitutions.json",
     "doc/conf.py",
     "tests/integration/fixtures/**",
     "tests/fixtures/**",
@@ -36,7 +37,11 @@ SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = "doc/**.md"
-SPDX-FileCopyrightText = ["2003 - 2023 Michael Pyne <mpyne@kde.org>", "2023 - 2024 Andrew Shark <ashark@linuxcomp.ru>"]
+SPDX-FileCopyrightText = [
+    "2003 - 2023 Michael Pyne <mpyne@kde.org>",
+    "2023 - 2024 Andrew Shark <ashark@linuxcomp.ru>",
+    "2026 Christoph Martin <foss@c14n.ch>",
+]
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]

@@ -3,7 +3,9 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import json
 import subprocess
+from pathlib import Path
 
 project = "KDE Builder"
 copyright = "kde-builder documentation authors"
@@ -47,4 +49,22 @@ myst_enable_extensions = [
     "attrs_inline",
     "attrs_block",
     "deflist",
+    "substitution",
 ]
+
+
+with (Path(__file__).parent / "substitutions.json").open("r") as fd:
+    myst_substitutions = json.load(fd)
+
+myst_substitutions["git_tag_code"] = f"`{myst_substitutions['latest_tag']}`"
+myst_substitutions["default_branch_code"] = f"`{myst_substitutions['default_branch']}`"
+
+myst_substitutions["install_with_uv_command"] = f"""```text
+uv tool install git+{html_theme_options["repository_url"]}@{myst_substitutions["latest_tag"]}
+```
+"""
+
+myst_substitutions["install_with_pip_command"] = f"""```text
+pipx install git+{html_theme_options["repository_url"]}@{myst_substitutions["latest_tag"]}
+```
+"""
