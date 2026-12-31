@@ -32,20 +32,6 @@ However, you can choose [alternative installation](#alternative-installation) me
     kde-builder --version
     ```
 
-## Upgrading
-
-To upgrade `kde-builder` to the latest version, run the appropriate command depending on your installation method:
-
-**If installed with `uv`:**
-```bash
-uv tool upgrade kde-builder
-```
-
-**If installed with `pipx`:**
-```bash
-pipx upgrade kde-builder
-```
-
 (alternative-installation)=
 ## Alternative Installation
 

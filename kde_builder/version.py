@@ -112,16 +112,6 @@ class Version:
         if inst_type == InstallationType.GIT:
             logger_app.info(f"b[*] Running g[{upg_cmd}]")
             subprocess.run(upg_cmd, shell=True)
-        elif inst_type == InstallationType.UV:
-            logger_app.info(dedent(f"""
-                 r[*] This installation of KDE Builder is managed by uv. Please use the following command:
-                    y[{upg_cmd}]
-                """, preserve_len=1))
-        elif inst_type == InstallationType.PIPX:
-            logger_app.info(dedent(f"""
-                 r[*] This installation of KDE Builder is managed by pipx. Please use the following command:
-                   y[{upg_cmd}]
-                """, preserve_len=1))
         else:
             logger_app.info(" r[*] This installation of KDE Builder is not self managed. Please use the appropriate update method.")
         sys.exit()
@@ -242,10 +232,6 @@ class Version:
         match inst_type:
             case InstallationType.GIT:
                 return f"git -C {KB_REPO_DIR} pull origin master"
-            case InstallationType.UV:
-                return "uv tool upgrade kde-builder"
-            case InstallationType.PIPX:
-                return "pipx upgrade kde-builder"
             case _:
                 return "unknown command"
 
