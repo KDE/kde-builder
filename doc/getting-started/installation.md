@@ -13,6 +13,23 @@ the instructions in this section.
 [tags]: https://invent.kde.org/sdk/kde-builder/-/tags
 
 
+### Distro Packages
+
+Installing KDE Builder through the package manager of your Linux distribution
+should provide the best integration with your operating system, and should also
+take care of updating KDE Builder automatically.
+
+These Linux distributions provide packages for KDE Builder:
+
+- [Arch Linux](https://archlinux.org/packages/extra/any/kde-builder/)
+
+To install KDE Builder using this method, follow the guidance provided by the
+documentation for your specific distribution.
+
+Should the package for your distro be significantly out of date, you may want to
+consider [installing KDE Builder as a Python package](#python-packages) instead.
+
+
 (python-packages)=
 ### Python Packages
 
